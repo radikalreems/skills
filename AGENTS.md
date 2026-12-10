@@ -1,6 +1,6 @@
 # Agent instructions
 
-This repo is a library of agent skills for Cursor, Claude Code, and Codex. Catalog skills live in `skills/`. The sync skill copies only that folder into other projects.
+This repo is a library of agent skills for Claude Code, Cursor, and Codex. Claude Code is the main target. Catalog skills live in `skills/`. The sync skill copies only that folder into other projects.
 
 ## Repo map
 

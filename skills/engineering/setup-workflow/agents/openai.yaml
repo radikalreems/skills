@@ -1,5 +1,5 @@
 interface:
   display_name: "Setup Workflow"
-  short_description: "Configure a repo's tracker, labels, docs, and design history"
+  short_description: "Configure a repo's agent tools, tracker, labels, and docs"
 policy:
   allow_implicit_invocation: false

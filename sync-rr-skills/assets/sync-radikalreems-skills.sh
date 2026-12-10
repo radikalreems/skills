@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Copy radikalreems/skills/skills into .agents/skills/radikalreems.
-# If .claude exists, copy there too.
+# Copy radikalreems/skills/skills into each catalog folder given as an argument.
+# Accepted folders: .claude/skills/radikalreems and .agents/skills/radikalreems.
 # Run from the project root.
+#   bash sync-radikalreems-skills.sh .claude/skills/radikalreems [.agents/skills/radikalreems]
 set -euo pipefail
 
 REPO_URL="https://github.com/radikalreems/skills.git"
@@ -78,8 +79,19 @@ publish_skills() {
   rm -rf "$staging"
 }
 
-if [ ! -d "$PROJECT_ROOT/.agents/skills/sync-rr-skills" ]; then
-  fail "run from the project root (missing .agents/skills/sync-rr-skills)"
+if [ "$#" -eq 0 ]; then
+  fail "pass at least one catalog folder (.claude/skills/radikalreems or .agents/skills/radikalreems)"
+fi
+
+for dest in "$@"; do
+  case "${dest%/}" in
+    .claude/skills/radikalreems|.agents/skills/radikalreems) ;;
+    *) fail "unsupported catalog folder '$dest'" ;;
+  esac
+done
+
+if [ ! -d "$PROJECT_ROOT/.claude/skills/sync-rr-skills" ] && [ ! -d "$PROJECT_ROOT/.agents/skills/sync-rr-skills" ]; then
+  fail "run from the project root (missing .claude/skills/sync-rr-skills and .agents/skills/sync-rr-skills)"
 fi
 
 if ! command -v git >/dev/null 2>&1; then
@@ -91,9 +103,6 @@ if ! git clone --depth 1 --branch "$REF" --single-branch "$REPO_URL" "$WORKDIR/r
   fail "git clone failed (network or ref '$REF')"
 fi
 
-mkdir -p "$PROJECT_ROOT/.agents"
-publish_skills "$WORKDIR/repo/skills" "$PROJECT_ROOT/.agents/skills/radikalreems"
-
-if [ -d "$PROJECT_ROOT/.claude" ]; then
-  publish_skills "$WORKDIR/repo/skills" "$PROJECT_ROOT/.claude/skills/radikalreems"
-fi
+for dest in "$@"; do
+  publish_skills "$WORKDIR/repo/skills" "$PROJECT_ROOT/${dest%/}"
+done
